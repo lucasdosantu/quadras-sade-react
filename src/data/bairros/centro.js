@@ -1253,7 +1253,7 @@ export default [
     cep: "",
     lat: -15.944487,
     lng: -48.264806,
-    obs: "Rodoviária",
+    obs: "Rodoviária do Centro",
   },
   {
     bairro: "Centro",

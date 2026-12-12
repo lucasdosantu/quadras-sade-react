@@ -17,7 +17,13 @@ export default function BarraBusca({
 
   useEffect(() => {
     const opcoes = {
-      keys: ["quadra", "bairro", "cep", { name: "obs", weight: 0.2 }],
+      keys: [
+        "quadra",
+        "bairro",
+        "apelidosBusca",
+        "cep",
+        { name: "obs", weight: 0.2 },
+      ],
       threshold: 0.4,
       distance: 100,
       minMatchCharLength: 1,
@@ -46,8 +52,9 @@ export default function BarraBusca({
         queryFuse = {
           $or: [
             { $and: [{ quadra: qd }, { bairro: br }] },
+            { $and: [{ quadra: qd }, { apelidosBusca: br }] },
             {
-              $path: ["quadra", "bairro", "obs"],
+              $path: ["quadra", "bairro", "apelidosBusca", "obs"],
               $val: termoOriginal.replace(",", " "),
             },
           ],
