@@ -11,6 +11,7 @@ const APELIDOS_BAIRROS = {
   "maria auxiliadora": ["mª", "ma aux"],
   "setor de mansoes bittencourt": ["smb"],
   "parque santo antonio": ["pq st antonio", "pk st antonio", "pq sad", "pk sad"],
+  "jardim de ala": ["jd ala"],
 };
 
 function normalizarTexto(texto = "") {
