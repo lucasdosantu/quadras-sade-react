@@ -1,6 +1,6 @@
 # 🗺️ SADE - Localizador de Quadras & Gestor de Gastos
 
-O **SADE Localizador** é um Progressive Web App (PWA) moderno desenvolvido em **React** e **Vite**, projetado especialmente para otimizar o trabalho de campo (como mapeamento urbano, localização de quadras por CEP/bairro, cálculo de rotas e gestão financeira integrada) com alta performance e funcionamento 100% offline.
+O **LocaliSADE** é um Progressive Web App (PWA) moderno desenvolvido em **React** e **Vite**, projetado especialmente para otimizar o trabalho de campo (como mapeamento urbano, localização de quadras por CEP/bairro, cálculo de rotas e gestão financeira integrada) com alta performance e funcionamento 100% offline.
 
 ---
 
@@ -96,11 +96,11 @@ git add . && git commit -m "Atualiza sistema e publica nova versão" && git push
 
 O versionamento é controlado centralmente no arquivo `package.json` e refletido dinamicamente no menu lateral e nos avisos do sistema.
 
-* **Versão Atual:** `0.0.1`
+* **Versão Atual:** `0.0.9`
 
 ---
 
 ## 🛡️ Privacidade
-O SADE opera sob uma política de **privacidade estrita**: todos os dados inseridos (como registros financeiros, rotas e preferências) são armazenados localmente no seu dispositivo (*LocalStorage*), sem compartilhamento de informações com servidores externos.
+O LocaliSADE opera sob uma política de **privacidade estrita**: todos os dados inseridos (como registros financeiros, rotas e preferências) são armazenados localmente no seu dispositivo (*LocalStorage*), sem compartilhamento de informações com servidores externos.
 
-© 2026 SADE • Todos os direitos reservados.
+© 2026 LocaliSADE • Todos os direitos reservados.
