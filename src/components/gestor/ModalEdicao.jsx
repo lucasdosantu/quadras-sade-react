@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 
 export default function ModalEdicao({
   isOpen,
@@ -9,14 +9,23 @@ export default function ModalEdicao({
   onMoneyInput,
   onSubmit,
 }) {
-  if (!isOpen) return null;
+  const [closing, setClosing] = useState(false);
+  useEffect(() => {
+    if (isOpen) setClosing(false);
+  }, [isOpen]);
+  const handleClose = () => setClosing(true);
+  const concluirFechamento = (event) => {
+    if (event.target === event.currentTarget && closing) onClose();
+  };
+
+  if (!isOpen && !closing) return null;
 
   return (
-    <div className="modal-overlay" onClick={onClose}>
+    <div className={`modal-overlay ${closing ? "is-closing" : ""}`} onClick={handleClose} onTransitionEnd={concluirFechamento}>
       <div className="modal-box" onClick={(e) => e.stopPropagation()}>
         <div className="modal-header-flex">
           <h2>Alterar Conta</h2>
-          <button onClick={onClose} className="modal-close-icon">
+          <button onClick={handleClose} className="modal-close-icon">
             ✕
           </button>
         </div>
@@ -73,7 +82,7 @@ export default function ModalEdicao({
           <div className="modal-actions-box">
             <button
               type="button"
-              onClick={onClose}
+              onClick={handleClose}
               className="modal-btn-cancel"
             >
               Cancelar

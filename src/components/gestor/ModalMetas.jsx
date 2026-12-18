@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 
 const WEEKDAY_NAMES = ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"];
 
@@ -21,19 +21,28 @@ export default function ModalMetas({
   unpaidSum,
   paidSum,
 }) {
-  if (!isOpen) return null;
+  const [closing, setClosing] = useState(false);
+  useEffect(() => {
+    if (isOpen) setClosing(false);
+  }, [isOpen]);
+  const handleClose = () => setClosing(true);
+  const concluirFechamento = (event) => {
+    if (event.target === event.currentTarget && closing) onClose();
+  };
+
+  if (!isOpen && !closing) return null;
 
   const weeks = getWeeksInMonth(currentMonth);
 
   return (
-    <div className="modal-overlay" onClick={onClose}>
+    <div className={`modal-overlay ${closing ? "is-closing" : ""}`} onClick={handleClose} onTransitionEnd={concluirFechamento}>
       <div
         className="modal-box modal-box-large"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="modal-header-flex">
           <h2>Metas de Ganho Semanal</h2>
-          <button onClick={onClose} className="modal-close-icon">
+          <button onClick={handleClose} className="modal-close-icon">
             ✕
           </button>
         </div>

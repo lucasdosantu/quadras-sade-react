@@ -13,7 +13,24 @@ export default function ModalConfig({
   onClearAllAccounts,
   forcedTab = null,
 }) {
+  const [closing, setClosing] = useState(false);
   const [activeTab, setActiveTab] = useState("alertas");
+
+  useEffect(() => {
+    if (isOpen) {
+      setClosing(false);
+    }
+  }, [isOpen]);
+
+  const handleClose = () => {
+    if (closing) return;
+
+    setClosing(true);
+
+    window.setTimeout(() => {
+      onClose();
+    }, 250);
+  };
 
   useEffect(() => {
     if (forcedTab) {
@@ -21,12 +38,15 @@ export default function ModalConfig({
     }
   }, [forcedTab]);
 
-  if (!isOpen) return null;
+  if (!isOpen && !closing) return null;
 
   const currentTab = forcedTab || activeTab;
 
   return (
-    <div className="modal-overlay" onClick={onClose}>
+    <div
+      className={`modal-overlay ${closing ? "is-closing" : ""}`}
+      onClick={handleClose}
+    >
       <div
         className="modal-box modal-box-large config-modal-shell"
         onClick={(e) => e.stopPropagation()}
@@ -51,7 +71,7 @@ export default function ModalConfig({
           </div>
           <button
             type="button"
-            onClick={onClose}
+            onClick={handleClose}
             className="modal-close-icon"
             aria-label="Fechar configurações"
           >

@@ -207,3 +207,12 @@
 .guia-mapa-btn-primary:hover {
   background-color: var(--guia-accent-hover);
 }
+
+@media (hover: none), (pointer: coarse) {
+  .guia-mapa-cancel-btn:hover,
+  .guia-mapa-btn-secondary:hover:not(:disabled),
+  .guia-mapa-btn-primary:hover {
+    filter: none !important;
+    transform: none;
+  }
+}

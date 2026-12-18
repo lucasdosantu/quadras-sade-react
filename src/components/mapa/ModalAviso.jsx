@@ -41,6 +41,7 @@ function PassoInstalacaoImg({ src, alt }) {
 
 export default function ModalAviso() {
   const [mostrar, setMostrar] = useState(false);
+  const [fechando, setFechando] = useState(false);
   const [modoNoturno, setModoNoturno] = useState(() => lerModoNoturnoSalvo());
 
   useEffect(() => {
@@ -76,14 +77,23 @@ export default function ModalAviso() {
   }, []);
 
   const fechar = () => {
-    setMostrar(false);
+    setFechando(true);
     localStorage.setItem("versaoAvisoLido", VERSAO_SISTEMA);
+  };
+
+  const concluirFechamento = (event) => {
+    if (event.target !== event.currentTarget || !fechando) return;
+    setMostrar(false);
+    setFechando(false);
   };
 
   if (!mostrar) return null;
 
   return (
-    <div className="modal-overlay">
+    <div
+      className={`modal-overlay ${fechando ? "is-closing" : ""}`}
+      onTransitionEnd={concluirFechamento}
+    >
       <div className={`modal-content ${modoNoturno ? "dark" : "light"}`}>
         <div className="modal-header-box">
           <span className="modal-aviso-icone">📢</span>

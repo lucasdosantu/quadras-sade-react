@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { Link } from "react-router-dom";
 
 const VERSAO_ATUAL = __APP_VERSION__;
@@ -46,6 +46,59 @@ export default function MenuLateral({
   const [darkAtivo, setDarkAtivo] = useState(() =>
     lerModoNoturnoCompartilhado(modoNoturno),
   );
+  const [closing, setClosing] = useState(false);
+  const [dragX, setDragX] = useState(0);
+  const [dragging, setDragging] = useState(false);
+  const dragRef = useRef({ active: false, startX: 0, currentX: 0 });
+
+  useEffect(() => {
+    if (aberto) {
+      setClosing(false);
+      setDragX(0);
+    }
+  }, [aberto]);
+
+  const iniciarFechamento = () => {
+    if (!closing) setClosing(true);
+  };
+
+  const finalizarFechamento = (event) => {
+    if (event.target !== event.currentTarget) return;
+    if (closing) {
+      setClosing(false);
+      setDragX(0);
+      onFechar();
+    }
+  };
+
+  const iniciarArraste = (event) => {
+    if (!event.target.closest(".menu-header")) return;
+
+    if (event.pointerType === "mouse" && event.button !== 0) return;
+
+    dragRef.current = {
+      active: true,
+      startX: event.clientX,
+      currentX: 0,
+    };
+
+    setDragging(true);
+  };
+
+  const moverArraste = (event) => {
+    if (!dragRef.current.active) return;
+    const delta = Math.min(0, event.clientX - dragRef.current.startX);
+    dragRef.current.currentX = delta;
+    setDragX(delta);
+  };
+
+  const terminarArraste = () => {
+    if (!dragRef.current.active) return;
+    dragRef.current.active = false;
+    setDragging(false);
+    if (dragRef.current.currentX < -84) iniciarFechamento();
+    else setDragX(0);
+  };
 
   useEffect(() => {
     setDarkAtivo(lerModoNoturnoCompartilhado(modoNoturno));
@@ -133,16 +186,31 @@ export default function MenuLateral({
         "noopener,noreferrer",
       );
     }
-    onFechar();
+    iniciarFechamento();
   };
 
   return (
     <>
-      {aberto && (
-        <div className="menu-overlay" onClick={onFechar}>
+      {(aberto || closing) && (
+        <div
+          className={`menu-overlay ${closing ? "is-closing" : "is-open"}`}
+          onClick={iniciarFechamento}
+          onTransitionEnd={finalizarFechamento}
+        >
           <div
-            className={`menu-content ${darkAtivo ? "dark" : "light"}`}
-            onClick={(e) => e.stopPropagation()}
+            className={`menu-content ${darkAtivo ? "dark" : "light"} ${closing ? "is-closing" : ""} ${dragging ? "is-dragging" : ""}`}
+            onClick={(e) => {
+              e.stopPropagation();
+            }}
+            onPointerDown={iniciarArraste}
+            onPointerMove={moverArraste}
+            onPointerUp={terminarArraste}
+            onPointerCancel={terminarArraste}
+            style={{
+              transform: closing
+                ? "translate3d(-100%, 0, 0)"
+                : `translate3d(${dragX}px, 0, 0)`,
+            }}
           >
             <div>
               <div className="menu-header">
@@ -269,7 +337,7 @@ export default function MenuLateral({
                 </div>
 
                 <button
-                  onClick={onFechar}
+                  onClick={iniciarFechamento}
                   className="menu-close-btn"
                   title="Fechar menu"
                 >
@@ -278,7 +346,11 @@ export default function MenuLateral({
               </div>
 
               <div className="menu-section-divider">
-                <div onClick={handleToggleDark} className="menu-item-row">
+                <button
+                  type="button"
+                  onClick={handleToggleDark}
+                  className="menu-item-row"
+                >
                   <div className="menu-item-left">
                     <span className="menu-icon-yellow">
                       <svg
@@ -298,7 +370,7 @@ export default function MenuLateral({
                     <span className="menu-item-label">Modo Noturno</span>
                   </div>
                   <SwitchVisual ativo={darkAtivo} />
-                </div>
+                </button>
               </div>
 
               <div className="menu-section-divider">
@@ -360,7 +432,7 @@ export default function MenuLateral({
                     texto="Limpar Rota Atual"
                     onClick={() => {
                       if (onLimparRota) onLimparRota();
-                      onFechar();
+                      iniciarFechamento();
                     }}
                   />
 
@@ -382,7 +454,7 @@ export default function MenuLateral({
                     }
                     texto="Sugerir Nova Quadra"
                     onClick={() => {
-                      onFechar();
+                      iniciarFechamento();
                       if (onAtivarModoSugestao) onAtivarModoSugestao();
                     }}
                   />
@@ -426,7 +498,7 @@ export default function MenuLateral({
                     }
                     texto="Guia de Uso"
                     onClick={() => {
-                      onFechar();
+                      iniciarFechamento();
                       if (onAbrirGuiaUso) onAbrirGuiaUso();
                     }}
                   />
@@ -455,7 +527,7 @@ export default function MenuLateral({
                     }
                     texto="Termos de Uso"
                     onClick={() => {
-                      onFechar();
+                      iniciarFechamento();
                       if (onAbrirTermosUso) onAbrirTermosUso();
                     }}
                   />

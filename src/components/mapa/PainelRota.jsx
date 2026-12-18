@@ -1,14 +1,55 @@
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 
 export default function PainelRota({
   pontosDaRota,
   onRemoverDaRota,
   onAbrirGoogleMaps,
   modoNoturno,
+  onLimparRota,
 }) {
   const [minimizado, setMinimizado] = useState(false);
+  const [arrasteY, setArrasteY] = useState(0);
+  const [fechando, setFechando] = useState(false);
+  const [dispensado, setDispensado] = useState(false);
+  const arrasteRef = useRef({ active: false, startY: 0, currentY: 0 });
+  const arrastouRef = useRef(false);
 
-  if (!pontosDaRota || pontosDaRota.length === 0) return null;
+  useEffect(() => {
+    setDispensado(false);
+    setFechando(false);
+    setArrasteY(0);
+  }, [pontosDaRota?.length]);
+
+  const iniciarArraste = (event) => {
+    if (event.target.closest("button, a, input, select, textarea")) return;
+    if (event.pointerType === "mouse" && event.button !== 0) return;
+    arrasteRef.current = { active: true, startY: event.clientY, currentY: 0 };
+    arrastouRef.current = false;
+    event.currentTarget.setPointerCapture?.(event.pointerId);
+  };
+
+  const moverArraste = (event) => {
+    if (!arrasteRef.current.active) return;
+    const delta = Math.max(0, event.clientY - arrasteRef.current.startY);
+    arrasteRef.current.currentY = delta;
+    if (delta > 8) arrastouRef.current = true;
+    setArrasteY(delta);
+  };
+
+  const terminarArraste = () => {
+    if (!arrasteRef.current.active) return;
+    arrasteRef.current.active = false;
+    if (arrasteRef.current.currentY > 105) setFechando(true);
+    else setArrasteY(0);
+  };
+
+  const finalizarFechamento = (event) => {
+    if (event.target !== event.currentTarget || !fechando) return;
+    setDispensado(true);
+    onLimparRota?.();
+  };
+
+  if (!pontosDaRota || pontosDaRota.length === 0 || dispensado) return null;
 
   const bgFundo = modoNoturno ? "#121212" : "#ffffff";
   const corTexto = modoNoturno ? "#f8fafc" : "#0f172a";
@@ -17,8 +58,11 @@ export default function PainelRota({
 
   return (
     <div
-      className="painel-rota-container"
+      className={`painel-rota-container ${fechando ? "is-dismissing" : ""}`}
+      onTransitionEnd={finalizarFechamento}
       style={{
+        transform: `translate3d(0, ${fechando ? 140 : arrasteY}px, 0)`,
+        opacity: fechando ? 0 : Math.max(0.55, 1 - arrasteY / 260),
         position: "absolute",
         top: "76px",
         left: "16px",
@@ -32,12 +76,22 @@ export default function PainelRota({
           : "0 6px 20px rgba(0,0,0,0.15)",
         border: `1px solid ${corBorda}`,
         overflow: "hidden",
-        transition: "all 0.3s ease",
+        transition: arrasteY > 0 && !fechando ? "none" : "transform 260ms cubic-bezier(0.2, 0.8, 0.2, 1), opacity 220ms ease",
       }}
     >
       <div
-        onClick={() => setMinimizado(!minimizado)}
-        style={{
+        onClick={() => {
+          if (arrastouRef.current) {
+            arrastouRef.current = false;
+            return;
+          }
+          setMinimizado(!minimizado);
+        }}
+        onPointerDown={iniciarArraste}
+        onPointerMove={moverArraste}
+        onPointerUp={terminarArraste}
+        onPointerCancel={terminarArraste}
+        style={{ touchAction: "none",
           padding: "12px 16px",
           display: "flex",
           alignItems: "center",

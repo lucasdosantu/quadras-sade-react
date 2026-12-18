@@ -73,6 +73,8 @@ export default function Mapa({ onMudancaSelecao }) {
 
   const [touchStartY, setTouchStartY] = useState(null);
   const [deslocamentoY, setDeslocamentoY] = useState(0);
+  const [animandoFechamento, setAnimandoFechamento] = useState(false);
+  const deslocamentoYRef = useRef(0);
 
   const {
     coordsUsuario,
@@ -348,9 +350,11 @@ export default function Mapa({ onMudancaSelecao }) {
     }
   };
 
-  const fecharCard = () => {
+  const concluirFechamentoCard = () => {
     setLocalSelecionado(null);
     setDeslocamentoY(0);
+    deslocamentoYRef.current = 0;
+    setAnimandoFechamento(false);
     if (mapInstanceRef.current) {
       limparPanPendente(mapInstanceRef.current);
       removerMarcadorQuadra(mapInstanceRef.current);
@@ -360,7 +364,20 @@ export default function Mapa({ onMudancaSelecao }) {
     }
   };
 
+  const fecharCard = () => setAnimandoFechamento(true);
+
+  const handleCardTransitionEnd = (event) => {
+    if (
+      event.target === event.currentTarget &&
+      event.propertyName === "transform" &&
+      animandoFechamento
+    ) {
+      concluirFechamentoCard();
+    }
+  };
+
   const handleTouchStart = (e) => {
+    deslocamentoYRef.current = 0;
     setTouchStartY(e.touches[0].clientY);
   };
 
@@ -369,14 +386,16 @@ export default function Mapa({ onMudancaSelecao }) {
     const currentY = e.touches[0].clientY;
     const diff = currentY - touchStartY;
     if (diff > 0) {
+      deslocamentoYRef.current = diff;
       setDeslocamentoY(diff);
     }
   };
 
   const handleTouchEnd = () => {
-    if (deslocamentoY > 100) {
-      fecharCard();
+    if (deslocamentoYRef.current > 100) {
+      setAnimandoFechamento(true);
     } else {
+      deslocamentoYRef.current = 0;
       setDeslocamentoY(0);
     }
     setTouchStartY(null);
@@ -442,6 +461,7 @@ export default function Mapa({ onMudancaSelecao }) {
         onRemoverDaRota={removerDaRota}
         onAbrirGoogleMaps={gerarLinkGoogleMaps}
         modoNoturno={modoNoturno}
+        onLimparRota={limparRota}
       />
 
       <ControlesMapa
@@ -476,10 +496,12 @@ export default function Mapa({ onMudancaSelecao }) {
           pontoSugestao={pontoSugestao}
           modoNoturno={modoNoturno}
           deslocamentoY={deslocamentoY}
+          animandoFechamento={animandoFechamento}
+          onTransitionEnd={handleCardTransitionEnd}
           onTouchStart={handleTouchStart}
           onTouchMove={handleTouchMove}
           onTouchEnd={handleTouchEnd}
-          onFechar={desativarModoSugestao}
+          onFechar={fecharCard}
           onEnviarSugestao={enviarSugestaoQuadra}
           onAbrirQuadraExistente={exibirPontoNoMapa}
         />
@@ -490,6 +512,8 @@ export default function Mapa({ onMudancaSelecao }) {
           distanciaTexto={distanciaTexto}
           pontosDaRotaCount={pontosDaRota.length}
           deslocamentoY={deslocamentoY}
+          animandoFechamento={animandoFechamento}
+          onTransitionEnd={handleCardTransitionEnd}
           onTouchStart={handleTouchStart}
           onTouchMove={handleTouchMove}
           onTouchEnd={handleTouchEnd}

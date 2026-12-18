@@ -6,6 +6,8 @@ export default function CardQuadra({
   distanciaTexto,
   pontosDaRotaCount,
   deslocamentoY,
+  animandoFechamento,
+  onTransitionEnd,
   onTouchStart,
   onTouchMove,
   onTouchEnd,
@@ -26,6 +28,7 @@ export default function CardQuadra({
       onTouchStart={onTouchStart}
       onTouchMove={onTouchMove}
       onTouchEnd={onTouchEnd}
+      onTransitionEnd={onTransitionEnd}
       style={{
         position: "absolute",
         bottom: 0,
@@ -39,10 +42,12 @@ export default function CardQuadra({
         padding: "18px 20px 22px",
         boxShadow: "0 -6px 24px rgba(0,0,0,0.45)",
         borderTop: modoNoturno ? "1px solid #27272a" : "1px solid #e5e7eb",
-        transform: `translateY(${Math.max(0, deslocamentoY)}px)`,
-        transition:
-          deslocamentoY === 0
-            ? "transform 0.3s cubic-bezier(0.16, 1, 0.3, 1)"
+        transform: `translate3d(0, ${animandoFechamento ? 180 : Math.max(0, deslocamentoY)}px, 0)`,
+        opacity: animandoFechamento ? 0 : 1,
+        transition: animandoFechamento
+          ? "transform 190ms cubic-bezier(0.4, 0, 1, 1), opacity 170ms ease"
+          : deslocamentoY === 0
+            ? "transform 280ms cubic-bezier(0.16, 1, 0.3, 1), opacity 180ms ease"
             : "none",
       }}
     >

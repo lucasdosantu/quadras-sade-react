@@ -1,4 +1,4 @@
-import React, { useEffect } from "react";
+import React, { useEffect, useState } from "react";
 
 export default function ModalTermosUso({
   isOpen,
@@ -6,12 +6,21 @@ export default function ModalTermosUso({
   isDark = false,
   onReportarErro,
 }) {
+  const [closing, setClosing] = useState(false);
+  useEffect(() => {
+    if (isOpen) setClosing(false);
+  }, [isOpen]);
+  const handleClose = () => setClosing(true);
+  const concluirFechamento = (event) => {
+    if (event.target === event.currentTarget && closing) onClose();
+  };
+
   useEffect(() => {
     if (!isOpen) return;
 
     const handleKeyDown = (event) => {
       if (event.key === "Escape") {
-        onClose?.();
+        handleClose();
       }
     };
 
@@ -19,17 +28,17 @@ export default function ModalTermosUso({
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [isOpen, onClose]);
 
-  if (!isOpen) return null;
+  if (!isOpen && !closing) return null;
 
   const themeClass = isDark ? "dark" : "light";
 
   return (
     <div
-      className="modal-overlay modal-termos-overlay"
+      className={`modal-overlay modal-termos-overlay ${closing ? "is-closing" : ""}`} onTransitionEnd={concluirFechamento}
       role="dialog"
       aria-modal="true"
       aria-labelledby="modal-termos-titulo"
-      onClick={onClose}
+      onClick={handleClose}
     >
       <div
         className={`modal-content modal-termos-box ${themeClass}`}
@@ -61,7 +70,7 @@ export default function ModalTermosUso({
 
           <button
             type="button"
-            onClick={onClose}
+            onClick={handleClose}
             className="modal-close-btn"
             aria-label="Fechar Termos de Uso"
           >
@@ -210,7 +219,7 @@ export default function ModalTermosUso({
               type="button"
               className="modal-termos-btn-secondary"
               onClick={() => {
-                onClose?.();
+                handleClose();
                 onReportarErro();
               }}
             >
@@ -221,7 +230,7 @@ export default function ModalTermosUso({
           <button
             type="button"
             className="modal-termos-btn-primary"
-            onClick={onClose}
+            onClick={handleClose}
           >
             Entendi e Fechar
           </button>

@@ -1153,3 +1153,96 @@ thead th {
 .btn-zero {
   grid-column: span 2;
 }
+
+/* Transições do gestor financeiro */
+.menu-overlay {
+  opacity: 0;
+  background: rgba(0, 0, 0, 0);
+  transition: opacity 220ms ease, background-color 220ms ease;
+}
+
+.menu-overlay.is-open {
+  opacity: 1;
+  background: rgba(0, 0, 0, 0.6);
+}
+
+.menu-overlay.is-closing {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.menu-content {
+  transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+  touch-action: pan-y;
+}
+
+.menu-content.is-closing {
+  transition: transform 220ms cubic-bezier(0.4, 0, 1, 1);
+}
+
+.modal-overlay {
+  animation: gestor-modal-overlay 180ms ease-out both;
+}
+
+.modal-box {
+  animation: gestor-modal-panel 220ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  will-change: transform, opacity;
+}
+
+@keyframes gestor-modal-overlay { from { opacity: 0; } to { opacity: 1; } }
+@keyframes gestor-modal-panel { from { opacity: 0; transform: translate3d(0, 10px, 0) scale(.985); } to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); } }
+
+@media (hover: hover) and (pointer: fine) {
+  .menu-item-button:hover { filter: brightness(1.04); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+}
+
+
+.modal-overlay.is-closing {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 180ms ease-in;
+  animation: none;
+}
+
+.modal-overlay.is-closing .modal-box,
+.modal-overlay.is-closing .modal-content {
+  opacity: 0;
+  transform: translate3d(0, 10px, 0) scale(.985);
+  transition: transform 180ms ease-in, opacity 180ms ease-in;
+  animation: none;
+}
+
+@media (hover: none), (pointer: coarse) {
+  .menu-item-button:hover,
+  .config-tab-btn:hover,
+  .calc-controls button:hover,
+  .th-sortable:hover,
+  .config-danger-btn:hover {
+    filter: none !important;
+    background-color: inherit;
+  }
+}
+
+.menu-overlay.is-open .menu-content {
+  animation: menu-enter 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes menu-enter {
+  from { transform: translate3d(-100%, 0, 0); }
+  to { transform: translate3d(0, 0, 0); }
+}
+
+.menu-content.is-dragging { animation: none !important; transition: none !important; }
+
+
+@media (hover: none), (pointer: coarse) {
+  .th-sortable:hover, .config-tab-btn:hover, .config-danger-btn:hover, .calc-controls button:hover {
+    filter: none !important;
+    transform: none;
+  }
+}

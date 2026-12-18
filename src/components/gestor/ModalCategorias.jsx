@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 
 export default function ModalCategorias({
   isOpen,
@@ -7,18 +7,27 @@ export default function ModalCategorias({
   setCategories,
   storageKey,
 }) {
+  const [closing, setClosing] = useState(false);
+  useEffect(() => {
+    if (isOpen) setClosing(false);
+  }, [isOpen]);
+  const handleClose = () => setClosing(true);
+  const concluirFechamento = (event) => {
+    if (event.target === event.currentTarget && closing) onClose();
+  };
+
   const [newCatName, setNewCatName] = useState("");
   const [editingCatIndex, setEditingCatIndex] = useState(null);
   const [editingCatValue, setEditingCatValue] = useState("");
 
-  if (!isOpen) return null;
+  if (!isOpen && !closing) return null;
 
   return (
-    <div className="modal-overlay" onClick={onClose}>
+    <div className={`modal-overlay ${closing ? "is-closing" : ""}`} onClick={handleClose} onTransitionEnd={concluirFechamento}>
       <div className="modal-box" onClick={(e) => e.stopPropagation()}>
         <div className="modal-header-flex">
           <h2>Gerenciar Categorias</h2>
-          <button onClick={onClose} className="modal-close-icon">
+          <button onClick={handleClose} className="modal-close-icon">
             ✕
           </button>
         </div>
