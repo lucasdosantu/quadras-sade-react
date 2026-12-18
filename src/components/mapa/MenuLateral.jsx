@@ -558,11 +558,6 @@ export default function MenuLateral({
             </div>
 
             <div className="menu-footer">
-              <img
-                src="https://hitscounter.dev/api/hit?url=https%3A%2F%2Flucasdosantu.github.io%2Fquadras-sade%2F&label=Visitas&icon=pin-map&color=%23198754&message=&style=for-the-badge&tz=UTC"
-                alt="Contador de Visitas"
-                className="menu-counter-img"
-              />
               <p className="menu-version-text">
                 Versão {VERSAO_ATUAL} • © 2026 Locali<strong>SADE</strong>
                 <br />

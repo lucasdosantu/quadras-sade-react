@@ -96,7 +96,7 @@ git add . && git commit -m "Atualiza sistema e publica nova versão" && git push
 
 O versionamento é controlado centralmente no arquivo `package.json` e refletido dinamicamente no menu lateral e nos avisos do sistema.
 
-* **Versão Atual:** `0.1.0`
+* **Versão Atual:** `0.1.1`
 
 ---
 

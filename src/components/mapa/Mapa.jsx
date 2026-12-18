@@ -437,6 +437,19 @@ export default function Mapa({ onMudancaSelecao }) {
         backgroundColor: modoNoturno ? "#000000" : "#ffffff",
       }}
     >
+      <img
+        src="https://hitscounter.dev/api/hit?url=https%3A%2F%2Flucasdosantu.github.io%2Fquadras-sade-react%2F&label=VISITAS&icon=map&color=%23198754&message=&style=for-the-badge&tz=America%2FSao_Paulo"
+        alt=""
+        aria-hidden="true"
+        style={{
+          position: "absolute",
+          width: "1px",
+          height: "1px",
+          opacity: 0,
+          pointerEvents: "none",
+          overflow: "hidden",
+        }}
+      />
       <BarraBusca
         onSelecionarPonto={exibirPontoNoMapa}
         onAbrirMenu={() => setMenuAberto(true)}
